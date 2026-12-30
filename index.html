@@ -1,0 +1,1244 @@
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+
+// --- CONSTANTS & ASSETS ---
+const PORTRAIT_BG = 'https://imglink.cc/cdn/kMY2-jIIsi.jpeg';
+const LANDSCAPE_BG = 'https://imglink.cc/cdn/1e7FCqOMOu.jpeg';
+
+const ANIMAL_DATA = [
+  { id: 'cat', en: 'Cat', bm: 'Kucing', url: 'https://imglink.cc/cdn/TyMojeb_6N.png' },
+  { id: 'dog', en: 'Dog', bm: 'Anjing', url: 'https://imglink.cc/cdn/TAM8PsqTMW.png' },
+  { id: 'cow', en: 'Cow', bm: 'Lembu', url: 'https://imglink.cc/cdn/UIO4nM9kWz.png' },
+  { id: 'horse', en: 'Horse', bm: 'Kuda', url: 'https://imglink.cc/cdn/EUtRZ9tmDq.png' },
+  { id: 'goat', en: 'Goat', bm: 'Kambing', url: 'https://imglink.cc/cdn/kZsNJlYOqi.png' },
+  { id: 'elephant', en: 'Elephant', bm: 'Gajah', url: 'https://imglink.cc/cdn/DD4COBvS-2.png' },
+  { id: 'lion', en: 'Lion', bm: 'Singa', url: 'https://imglink.cc/cdn/PtGWylMExG.png' },
+  { id: 'monkey', en: 'Monkey', bm: 'Monyet', url: 'https://imglink.cc/cdn/xMK8AX3l3w.png' },
+  { id: 'rabbit', en: 'Rabbit', bm: 'Arnab', url: 'https://imglink.cc/cdn/v8h6upRmHR.png' },
+  { id: 'duck', en: 'Duck', bm: 'Itik', url: 'https://imglink.cc/cdn/BrRDLxNUZC.png' },
+  { id: 'fish', en: 'Fish', bm: 'Ikan', url: 'https://imglink.cc/cdn/VnkO2VBq0K.png' },
+  { id: 'bee', en: 'Bee', bm: 'Lebah', url: 'https://imglink.cc/cdn/l607r25iy1.png' },
+  { id: 'frog', en: 'Frog', bm: 'Katak', url: 'https://imglink.cc/cdn/q-9MD8tY8I.png' },
+  { id: 'bear', en: 'Bear', bm: 'Beruang', url: 'https://imglink.cc/cdn/OvWUqdu8eT.png' },
+  { id: 'bird', en: 'Bird', bm: 'Burung', url: 'https://imglink.cc/cdn/Ox3vyf8nlD.png' },
+  { id: 'tiger', en: 'Tiger', bm: 'Harimau', url: 'https://imglink.cc/cdn/a_mkBKU9PD.png' },
+  { id: 'penguin', en: 'Penguin', bm: 'Penguin', url: 'https://imglink.cc/cdn/VLuMfMs_uu.png' },
+  { id: 'turtle', en: 'Turtle', bm: 'Penyu', url: 'https://imglink.cc/cdn/KxraqyEwtQ.png' },
+  { id: 'crab', en: 'Crab', bm: 'Ketam', url: 'https://imglink.cc/cdn/4xD-82sBtf.png' },
+  { id: 'butterfly', en: 'Butterfly', bm: 'Rama-rama', url: 'https://imglink.cc/cdn/qEzCUhWWpF.png' },
+  { id: 'snail', en: 'Snail', bm: 'Siput', url: 'https://imglink.cc/cdn/77R43MYkgk.png' },
+  { id: 'chicken', en: 'Chicken', bm: 'Ayam', url: 'https://imglink.cc/cdn/eEDyD8HT3_.png' },
+  { id: 'sheep', en: 'Sheep', bm: 'Biri-biri', url: 'https://imglink.cc/cdn/9c4Scs3iwJ.png' },
+];
+
+const TOTAL_ROUNDS = 10;
+
+const TEXTS = {
+  EN: {
+    howToPlay: 'How to Play',
+    instructions:
+      'Look at the half animal picture and tap the missing piece (left, right, top, or bottom) to complete 10 cute animals!',
+    start: 'Start!',
+    loading: 'Getting ready...',
+    round: 'Round',
+    prompt: 'Find my other half!',
+    scoreTitle: 'Awesome Job!',
+    scoreMsgHigh: 'Superstar! You know your animals so well!',
+    scoreMsgMid: 'Great work! Keep playing to get all 3 stars!',
+    scoreMsgLow: 'Nice try! Let us play again and match more!',
+    correct: 'Correct',
+    wrong: 'Wrong',
+    playAgain: 'Play Again',
+    home: 'Home',
+  },
+  BM: {
+    howToPlay: 'Cara Bermain',
+    instructions:
+      'Lihat separuh gambar haiwan dan pilih bahagian yang hilang (kiri, kanan, atas, atau bawah) untuk lengkapkan 10 haiwan comel!',
+    start: 'Mula!',
+    loading: 'Sedang sedia...',
+    round: 'Pusingan',
+    prompt: 'Cari separuh badan saya!',
+    scoreTitle: 'Syabas, Hebat!',
+    scoreMsgHigh: 'Bintang cemerlang! Anda kenal semua haiwan comel!',
+    scoreMsgMid: 'Bagus sekali! Main lagi untuk dapat 3 bintang!',
+    scoreMsgLow: 'Cubaan yang baik! Jom main lagi dan padankan!',
+    correct: 'Betul',
+    wrong: 'Salah',
+    playAgain: 'Main Semula',
+    home: 'Utama',
+  },
+};
+
+// --- MODULE-LEVEL IMAGE CACHE & PRIORITY PRELOADER ---
+const loadedUrls = new Set();
+const inFlightPreloads = new Map();
+
+function preloadImage(url) {
+  if (!url || typeof window === 'undefined') return Promise.resolve();
+  if (loadedUrls.has(url)) return Promise.resolve();
+  if (inFlightPreloads.has(url)) return inFlightPreloads.get(url);
+
+  const promise = new Promise((resolve) => {
+    const img = new window.Image();
+    img.decoding = 'async';
+    let done = false;
+
+    const finish = (ok) => {
+      if (done) return;
+      done = true;
+      if (ok) loadedUrls.add(url);
+      inFlightPreloads.delete(url);
+      resolve();
+    };
+
+    const timeout = setTimeout(() => finish(false), 5500);
+
+    img.onload = () => {
+      clearTimeout(timeout);
+      if (typeof img.decode === 'function') {
+        img.decode().then(() => finish(true)).catch(() => finish(true));
+      } else {
+        finish(true);
+      }
+    };
+
+    img.onerror = () => {
+      clearTimeout(timeout);
+      finish(false);
+    };
+
+    img.src = url;
+  });
+
+  inFlightPreloads.set(url, promise);
+  return promise;
+}
+
+// --- DECK GENERATOR (10 UNIQUE ANIMALS + BALANCED LEFT/RIGHT/TOP/BOTTOM) ---
+function shuffle(list) {
+  const arr = [...list];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function createDeck() {
+  const targets = shuffle(ANIMAL_DATA).slice(0, TOTAL_ROUNDS);
+  const dirs = ['left', 'right', 'top', 'bottom'];
+  const extraDirs = shuffle(dirs).slice(0, 2);
+  const missingSides = shuffle([...dirs, ...dirs, ...extraDirs]);
+
+  return targets.map((target, index) => {
+    const distractors = shuffle(ANIMAL_DATA.filter((a) => a.id !== target.id)).slice(0, 2);
+    const choices = shuffle([target, ...distractors]);
+    return {
+      target,
+      choices,
+      missingSide: missingSides[index],
+    };
+  });
+}
+
+function getOppositeSide(side) {
+  if (side === 'left') return 'right';
+  if (side === 'right') return 'left';
+  if (side === 'top') return 'bottom';
+  return 'top';
+}
+
+// --- WEB AUDIO API SFX & CUTE AI VOICE ---
+let audioCtxInstance = null;
+
+function getAudioCtx() {
+  try {
+    if (typeof window === 'undefined') return null;
+    if (!audioCtxInstance) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) audioCtxInstance = new Ctx();
+    }
+    if (audioCtxInstance && audioCtxInstance.state === 'suspended') {
+      audioCtxInstance.resume().catch(() => {});
+    }
+    return audioCtxInstance;
+  } catch {
+    return null;
+  }
+}
+
+function playSfx(kind, enabled) {
+  if (!enabled) return;
+  try {
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+
+    if (kind === 'correct') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(523.25, now);
+      osc.frequency.setValueAtTime(659.25, now + 0.08);
+      osc.frequency.setValueAtTime(783.99, now + 0.16);
+      osc.frequency.setValueAtTime(1046.5, now + 0.24);
+      gain.gain.setValueAtTime(0.2, now);
+      gain.gain.exponentialRampToValueAtTime(0.008, now + 0.42);
+      osc.start(now);
+      osc.stop(now + 0.42);
+    } else if (kind === 'wrong') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(240, now);
+      osc.frequency.exponentialRampToValueAtTime(145, now + 0.22);
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.008, now + 0.25);
+      osc.start(now);
+      osc.stop(now + 0.25);
+    } else if (kind === 'pop') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(460, now);
+      osc.frequency.exponentialRampToValueAtTime(720, now + 0.06);
+      gain.gain.setValueAtTime(0.14, now);
+      gain.gain.exponentialRampToValueAtTime(0.008, now + 0.08);
+      osc.start(now);
+      osc.stop(now + 0.08);
+    } else if (kind === 'fanfare') {
+      osc.type = 'triangle';
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((n, idx) => {
+        osc.frequency.setValueAtTime(n, now + idx * 0.11);
+      });
+      gain.gain.setValueAtTime(0.22, now);
+      gain.gain.exponentialRampToValueAtTime(0.008, now + 0.62);
+      osc.start(now);
+      osc.stop(now + 0.62);
+    }
+  } catch {
+    // Ignore audio errors on restricted devices
+  }
+}
+
+function speakVoice(text, lang, enabled) {
+  if (!enabled) return;
+  try {
+    if (typeof window === 'undefined' || !window.speechSynthesis) return;
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.pitch = 1.65;
+    utter.rate = 0.98;
+    utter.lang = lang === 'BM' ? 'ms-MY' : 'en-US';
+
+    const voices = window.speechSynthesis.getVoices();
+    if (voices && voices.length > 0) {
+      const targetCodes = lang === 'BM' ? ['ms-my', 'ms', 'id-id', 'id'] : ['en-us', 'en-gb', 'en'];
+      let picked = null;
+      for (const code of targetCodes) {
+        picked =
+          voices.find(
+            (v) =>
+              v.lang.toLowerCase().startsWith(code) &&
+              /female|samantha|karen|siti|yasmin|zira|google/i.test(v.name)
+          ) || voices.find((v) => v.lang.toLowerCase().startsWith(code));
+        if (picked) break;
+      }
+      if (picked) utter.voice = picked;
+    }
+
+    window.speechSynthesis.speak(utter);
+  } catch {
+    // Ignore TTS errors
+  }
+}
+
+// --- GLOBAL STYLES ---
+const GlobalStyles = () => (
+  <style>{`
+    @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap');
+
+    * {
+      font-family: 'Quicksand', sans-serif;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      background-color: #7dd3fc;
+      background-image: url('${PORTRAIT_BG}');
+      background-size: cover;
+      background-position: center bottom;
+      background-attachment: fixed;
+    }
+
+    @media (min-width: 768px) and (orientation: landscape) {
+      html, body {
+        background-image: url('${LANDSCAPE_BG}');
+        background-position: center center;
+      }
+    }
+
+    @keyframes shakeCard {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px) rotate(-1.5deg); }
+      40% { transform: translateX(7px) rotate(1.5deg); }
+      60% { transform: translateX(-5px) rotate(-1deg); }
+      80% { transform: translateX(5px) rotate(1deg); }
+    }
+
+    @keyframes snapIn {
+      0% { transform: scale(0.86); opacity: 0.4; }
+      60% { transform: scale(1.06); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+
+    @keyframes shimmerBg {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+
+    @keyframes starBounce {
+      0% { transform: scale(0) rotate(-30deg); opacity: 0; }
+      65% { transform: scale(1.22) rotate(8deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.55); }
+      50% { transform: scale(1.22); box-shadow: 0 0 0 4px rgba(59, 130, 246, 0); }
+    }
+
+    @keyframes spinIcon {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .anim-shake { animation: shakeCard 0.36s cubic-bezier(.36,.07,.19,.97) both; }
+    .anim-snap { animation: snapIn 0.34s cubic-bezier(0.175, 0.885, 0.32, 1.275) both; }
+    .anim-float { animation: floatSlow 2.6s ease-in-out infinite; }
+    .anim-pulse-dot { animation: pulseDot 1.3s ease-in-out infinite; }
+    .anim-spin { animation: spinIcon 0.9s linear infinite; }
+
+    .star-1 { animation: starBounce 0.5s 0.12s cubic-bezier(0.175, 0.885, 0.32, 1.275) both; }
+    .star-2 { animation: starBounce 0.5s 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.275) both; }
+    .star-3 { animation: starBounce 0.5s 0.44s cubic-bezier(0.175, 0.885, 0.32, 1.275) both; }
+
+    .shimmer-load {
+      background: linear-gradient(90deg, #fdf2f8 25%, #e0f2fe 50%, #fdf2f8 75%);
+      background-size: 200% 100%;
+      animation: shimmerBg 1.15s infinite linear;
+    }
+
+    .btn-3d {
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(3px);
+    }
+
+    .glossy-card {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 4px solid #ffffff;
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.18), inset 0 2px 6px rgba(255, 255, 255, 0.95);
+    }
+
+    .candy-pink-tray {
+      background: linear-gradient(180deg, #ff9ed2 0%, #f472b6 50%, #ec4899 100%);
+      border-top: 4px solid #fce7f3;
+      border-bottom: 8px solid #be185d;
+      box-shadow: 0 14px 28px rgba(190, 24, 93, 0.32), inset 0 3px 10px rgba(255, 255, 255, 0.6);
+    }
+
+    .missing-slot {
+      background: linear-gradient(180deg, #f8fafc 0%, #eff6ff 100%);
+      border: 3px dashed #93c5fd;
+      box-shadow: inset 0 3px 8px rgba(59, 130, 246, 0.08);
+    }
+  `}</style>
+);
+
+// --- CUSTOM CHIBI & CUTE INLINE SVGS (ZERO EMOJIS) ---
+const ChibiHomeSvg = () => (
+  <svg viewBox="0 0 40 40" className="w-7 h-7" fill="none">
+    <path d="M5 18L20 6L35 18" stroke="#2563eb" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M7.5 17L20 7.2L32.5 17H7.5Z" fill="#93c5fd" />
+    <rect x="9" y="16" width="22" height="17" rx="5.5" fill="#ffffff" stroke="#3b82f6" strokeWidth="2.4" />
+    <circle cx="15.5" cy="23.5" r="2" fill="#1e293b" />
+    <circle cx="24.5" cy="23.5" r="2" fill="#1e293b" />
+    <circle cx="16.2" cy="22.8" r="0.7" fill="#ffffff" />
+    <circle cx="25.2" cy="22.8" r="0.7" fill="#ffffff" />
+    <ellipse cx="12.3" cy="26.2" rx="2.1" ry="1.15" fill="#fda4af" />
+    <ellipse cx="27.7" cy="26.2" rx="2.1" ry="1.15" fill="#fda4af" />
+    <path d="M18 26.4C18.9 27.8 21.1 27.8 22 26.4" stroke="#1e293b" strokeWidth="1.7" strokeLinecap="round" />
+  </svg>
+);
+
+const ChibiSpeakerOnSvg = () => (
+  <svg viewBox="0 0 40 40" className="w-7 h-7" fill="none">
+    <path
+      d="M5.5 16C5.5 14.3 6.8 13 8.5 13H13L20.5 8.5C21.9 7.7 23.5 8.7 23.5 10.3V29.7C23.5 31.3 21.9 32.3 20.5 31.5L13 27H8.5C6.8 27 5.5 25.7 5.5 24V16Z"
+      fill="#fde047"
+      stroke="#d97706"
+      strokeWidth="2.3"
+      strokeLinejoin="round"
+    />
+    <circle cx="13" cy="19.2" r="1.6" fill="#78350f" />
+    <circle cx="18.6" cy="19.2" r="1.6" fill="#78350f" />
+    <circle cx="13.5" cy="18.6" r="0.55" fill="#ffffff" />
+    <circle cx="19.1" cy="18.6" r="0.55" fill="#ffffff" />
+    <ellipse cx="10.8" cy="21.6" rx="1.6" ry="0.9" fill="#fb7185" />
+    <ellipse cx="20.8" cy="21.6" rx="1.6" ry="0.9" fill="#fb7185" />
+    <path d="M14.8 21.9C15.5 22.9 16.7 22.9 17.4 21.9" stroke="#78350f" strokeWidth="1.4" strokeLinecap="round" />
+    <path d="M27.5 15C29.6 17.5 29.6 22.5 27.5 25" stroke="#f59e0b" strokeWidth="2.7" strokeLinecap="round" />
+    <path d="M31.5 11.5C34.6 16 34.6 24 31.5 28.5" stroke="#fbbf24" strokeWidth="2.7" strokeLinecap="round" />
+  </svg>
+);
+
+const ChibiSpeakerOffSvg = () => (
+  <svg viewBox="0 0 40 40" className="w-7 h-7" fill="none">
+    <path
+      d="M5.5 16C5.5 14.3 6.8 13 8.5 13H13L20.5 8.5C21.9 7.7 23.5 8.7 23.5 10.3V29.7C23.5 31.3 21.9 32.3 20.5 31.5L13 27H8.5C6.8 27 5.5 25.7 5.5 24V16Z"
+      fill="#e2e8f0"
+      stroke="#64748b"
+      strokeWidth="2.3"
+      strokeLinejoin="round"
+    />
+    <path d="M11 19.6C11.8 18.6 13.2 18.6 14 19.6" stroke="#475569" strokeWidth="1.6" strokeLinecap="round" />
+    <path d="M17 19.6C17.8 18.6 19.2 18.6 20 19.6" stroke="#475569" strokeWidth="1.6" strokeLinecap="round" />
+    <circle cx="15.5" cy="22.3" r="1.2" fill="#64748b" />
+    <path d="M27.5 16L33.5 24M33.5 16L27.5 24" stroke="#ef4444" strokeWidth="3" strokeLinecap="round" />
+  </svg>
+);
+
+const SoundWaveSvg = () => (
+  <svg viewBox="0 0 24 24" className="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round">
+    <path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4" />
+  </svg>
+);
+
+const QuestionSvg = () => (
+  <svg viewBox="0 0 48 48" className="w-11 h-11 sm:w-12 sm:h-12" fill="none">
+    <circle cx="24" cy="24" r="20" fill="#dbeafe" />
+    <path
+      d="M18.8 18.5C18.8 15.3 21.1 13.2 24.3 13.2C27.4 13.2 29.6 15.1 29.6 17.8C29.6 20.1 28.2 21.5 26.2 22.7C24.8 23.6 24 24.5 24 26.3V27.2"
+      stroke="#3b82f6"
+      strokeWidth="3.8"
+      strokeLinecap="round"
+    />
+    <circle cx="24" cy="33.5" r="2.5" fill="#3b82f6" />
+  </svg>
+);
+
+const StarSvg = ({ filled, className = '' }) => (
+  <svg viewBox="0 0 48 48" className={`w-12 h-12 sm:w-14 sm:h-14 drop-shadow-md ${className}`} fill="none">
+    <path
+      d="M24 4L29.6 15.4L42.2 17.2L33.1 26.1L35.2 38.6L24 32.7L12.8 38.6L14.9 26.1L5.8 17.2L18.4 15.4L24 4Z"
+      fill={filled ? '#facc15' : '#e2e8f0'}
+      stroke={filled ? '#d97706' : '#94a3b8'}
+      strokeWidth="2.8"
+      strokeLinejoin="round"
+    />
+    {filled && <path d="M24 9.5L27.2 16L34 17" stroke="#fef9c3" strokeWidth="2.2" strokeLinecap="round" />}
+  </svg>
+);
+
+const TrophySvg = () => (
+  <svg viewBox="0 0 64 64" className="w-16 h-16 sm:w-20 sm:h-20 mx-auto drop-shadow-md" fill="none">
+    <path
+      d="M18 14H46V26C46 33.7 39.7 40 32 40C24.3 40 18 33.7 18 26V14Z"
+      fill="#facc15"
+      stroke="#d97706"
+      strokeWidth="3"
+      strokeLinejoin="round"
+    />
+    <path d="M18 18H11C11 25 14 29 18.5 30" stroke="#d97706" strokeWidth="3" strokeLinecap="round" />
+    <path d="M46 18H53C53 25 50 29 45.5 30" stroke="#d97706" strokeWidth="3" strokeLinecap="round" />
+    <rect x="28" y="40" width="8" height="9" fill="#f59e0b" stroke="#d97706" strokeWidth="2.5" />
+    <rect x="20" y="49" width="24" height="7" rx="3.5" fill="#fbbf24" stroke="#d97706" strokeWidth="2.8" />
+    <circle cx="27" cy="25" r="2" fill="#78350f" />
+    <circle cx="37" cy="25" r="2" fill="#78350f" />
+    <ellipse cx="23.5" cy="27.5" rx="2" ry="1.1" fill="#fb7185" />
+    <ellipse cx="40.5" cy="27.5" rx="2" ry="1.1" fill="#fb7185" />
+    <path d="M29.5 28.8C30.8 30.4 33.2 30.4 34.5 28.8" stroke="#78350f" strokeWidth="2" strokeLinecap="round" />
+  </svg>
+);
+
+const CheckBadgeSvg = () => (
+  <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none">
+    <circle cx="12" cy="12" r="10" fill="#10b981" />
+    <path d="M7.5 12.2L10.5 15.2L16.5 9.2" stroke="#ffffff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+
+const CrossBadgeSvg = () => (
+  <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none">
+    <circle cx="12" cy="12" r="10" fill="#f43f5e" />
+    <path d="M8.5 8.5L15.5 15.5M15.5 8.5L8.5 15.5" stroke="#ffffff" strokeWidth="2.6" strokeLinecap="round" />
+  </svg>
+);
+
+const SparkleSvg = ({ className = 'w-6 h-6' }) => (
+  <svg viewBox="0 0 24 24" className={className} fill="currentColor">
+    <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" />
+  </svg>
+);
+
+const PlaySvg = () => (
+  <svg viewBox="0 0 28 28" className="w-7 h-7 flex-shrink-0" fill="none">
+    <path
+      d="M8.5 6.8C8.5 5.3 10.1 4.4 11.4 5.2L22.2 12.4C23.3 13.1 23.3 14.9 22.2 15.6L11.4 22.8C10.1 23.6 8.5 22.7 8.5 21.2V6.8Z"
+      fill="#ffffff"
+      stroke="#d1fae5"
+      strokeWidth="1.5"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+const SpinnerSvg = () => (
+  <svg viewBox="0 0 24 24" className="w-5 h-5 anim-spin" fill="none">
+    <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="3.5" strokeOpacity="0.3" />
+    <path d="M12 3a9 9 0 0 1 9 9" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" />
+  </svg>
+);
+
+// --- ZERO-DISTORTION REAL <IMG> HALF COMPONENT ---
+function AnimalHalf({ url, side, className = '', fillParent = false }) {
+  const [loaded, setLoaded] = useState(() => loadedUrls.has(url));
+
+  useEffect(() => {
+    setLoaded(loadedUrls.has(url));
+  }, [url]);
+
+  const isVertical = side === 'left' || side === 'right';
+
+  const imgStyle = isVertical
+    ? {
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        width: '200%',
+        height: '100%',
+        maxWidth: 'none',
+        maxHeight: 'none',
+        objectFit: 'cover',
+        transform: side === 'left' ? 'translateX(0%)' : 'translateX(-50%)',
+        pointerEvents: 'none',
+        userSelect: 'none',
+        opacity: loaded ? 1 : 0,
+        transition: 'opacity 120ms ease-out',
+      }
+    : {
+        position: 'absolute',
+        left: 0,
+        top: 0,
+        width: '100%',
+        height: '200%',
+        maxWidth: 'none',
+        maxHeight: 'none',
+        objectFit: 'cover',
+        transform: side === 'top' ? 'translateY(0%)' : 'translateY(-50%)',
+        pointerEvents: 'none',
+        userSelect: 'none',
+        opacity: loaded ? 1 : 0,
+        transition: 'opacity 120ms ease-out',
+      };
+
+  return (
+    <div
+      className={`relative overflow-hidden bg-white ${className}`}
+      style={fillParent ? undefined : { aspectRatio: isVertical ? '1 / 2' : '2 / 1' }}
+    >
+      {!loaded && <div className="absolute inset-0 shimmer-load z-10" />}
+      <img
+        src={url}
+        alt=""
+        decoding="sync"
+        loading="eager"
+        draggable={false}
+        onLoad={() => {
+          loadedUrls.add(url);
+          setLoaded(true);
+        }}
+        style={imgStyle}
+      />
+    </div>
+  );
+}
+
+// --- MAIN APP COMPONENT ---
+export default function App() {
+  const [lang, setLang] = useState('EN');
+  const [screen, setScreen] = useState('menu'); // 'menu' | 'playing' | 'score'
+  const [soundOn, setSoundOn] = useState(true);
+
+  const [deck, setDeck] = useState(() => createDeck());
+  const [round1Ready, setRound1Ready] = useState(false);
+
+  const [roundIdx, setRoundIdx] = useState(0);
+  const [progress, setProgress] = useState(() => Array(TOTAL_ROUNDS).fill('pending'));
+  const [selectedId, setSelectedId] = useState(null);
+  const [feedback, setFeedback] = useState(null); // null | 'correct' | 'wrong'
+  const [locked, setLocked] = useState(false);
+
+  const timerRef = useRef(null);
+  const t = TEXTS[lang];
+
+  // Cleanup on unmount
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+      try {
+        window.speechSynthesis?.cancel();
+      } catch {
+        // ignore
+      }
+    };
+  }, []);
+
+  // Warm up speech synthesis voices
+  useEffect(() => {
+    try {
+      if (typeof window !== 'undefined' && window.speechSynthesis) {
+        window.speechSynthesis.getVoices();
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  // Priority Sequential Preloader (Round 1 first, then Rounds 2-10 in batches of 3)
+  useEffect(() => {
+    let cancelled = false;
+    setRound1Ready(false);
+
+    async function preloadDeck() {
+      if (!deck || deck.length === 0) return;
+
+      const isLandscape =
+        typeof window !== 'undefined' && window.innerWidth >= 768 && window.innerWidth > window.innerHeight;
+      const bgUrl = isLandscape ? LANDSCAPE_BG : PORTRAIT_BG;
+      const r1Urls = deck[0].choices.map((c) => c.url);
+
+      await Promise.all([preloadImage(bgUrl), ...r1Urls.map((u) => preloadImage(u))]);
+      if (cancelled) return;
+
+      setRound1Ready(true);
+
+      for (let i = 1; i < deck.length; i++) {
+        if (cancelled) return;
+        const batch = deck[i].choices.map((c) => c.url);
+        await Promise.all(batch.map((u) => preloadImage(u)));
+      }
+    }
+
+    preloadDeck();
+    return () => {
+      cancelled = true;
+    };
+  }, [deck]);
+
+  const startGame = useCallback(
+    (rebuild = false) => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+      getAudioCtx();
+      playSfx('pop', soundOn);
+
+      if (rebuild) {
+        setDeck(createDeck());
+      }
+
+      setRoundIdx(0);
+      setProgress(Array(TOTAL_ROUNDS).fill('pending'));
+      setSelectedId(null);
+      setFeedback(null);
+      setLocked(false);
+      setScreen('playing');
+
+      speakVoice(TEXTS[lang].prompt, lang, soundOn);
+    },
+    [lang, soundOn]
+  );
+
+  const goHome = () => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+    playSfx('pop', soundOn);
+    try {
+      window.speechSynthesis?.cancel();
+    } catch {
+      // ignore
+    }
+    setScreen('menu');
+  };
+
+  const toggleSound = () => {
+    const next = !soundOn;
+    setSoundOn(next);
+    if (next) {
+      playSfx('pop', true);
+    } else {
+      try {
+        window.speechSynthesis?.cancel();
+      } catch {
+        // ignore
+      }
+    }
+  };
+
+  const switchLang = (nextLang) => {
+    if (nextLang === lang) return;
+    playSfx('pop', soundOn);
+    setLang(nextLang);
+    try {
+      window.speechSynthesis?.cancel();
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleChoice = (choice) => {
+    if (locked) return;
+    const round = deck[roundIdx];
+    if (!round) return;
+
+    setLocked(true);
+    setSelectedId(choice.id);
+
+    const isCorrect = choice.id === round.target.id;
+
+    if (isCorrect) {
+      playSfx('correct', soundOn);
+      setFeedback('correct');
+      setProgress((prev) => {
+        const next = [...prev];
+        next[roundIdx] = 'correct';
+        return next;
+      });
+
+      const animalName = lang === 'EN' ? round.target.en : round.target.bm;
+      speakVoice(animalName, lang, soundOn);
+
+      timerRef.current = setTimeout(() => {
+        if (roundIdx + 1 < TOTAL_ROUNDS) {
+          setRoundIdx((r) => r + 1);
+          setSelectedId(null);
+          setFeedback(null);
+          setLocked(false);
+          speakVoice(TEXTS[lang].prompt, lang, soundOn);
+        } else {
+          playSfx('fanfare', soundOn);
+          setScreen('score');
+        }
+      }, 1100);
+    } else {
+      playSfx('wrong', soundOn);
+      setFeedback('wrong');
+      setProgress((prev) => {
+        const next = [...prev];
+        next[roundIdx] = 'wrong';
+        return next;
+      });
+
+      timerRef.current = setTimeout(() => {
+        if (roundIdx + 1 < TOTAL_ROUNDS) {
+          setRoundIdx((r) => r + 1);
+          setSelectedId(null);
+          setFeedback(null);
+          setLocked(false);
+          speakVoice(TEXTS[lang].prompt, lang, soundOn);
+        } else {
+          playSfx('fanfare', soundOn);
+          setScreen('score');
+        }
+      }, 700);
+    }
+  };
+
+  const currentRound = deck[roundIdx];
+  const nextRound = deck[roundIdx + 1];
+  const isVerticalSplit =
+    !currentRound ||
+    currentRound.missingSide === 'left' ||
+    currentRound.missingSide === 'right';
+  const shownSide = currentRound ? getOppositeSide(currentRound.missingSide) : 'left';
+
+  const correctCount = progress.filter((p) => p === 'correct').length;
+  const wrongCount = progress.filter((p) => p === 'wrong').length;
+  const starsEarned = correctCount >= 9 ? 3 : correctCount >= 5 ? 2 : 1;
+  const scoreMessage =
+    starsEarned === 3 ? t.scoreMsgHigh : starsEarned === 2 ? t.scoreMsgMid : t.scoreMsgLow;
+
+  // Preview animal for front page (Tiger)
+  const previewAnimal = ANIMAL_DATA.find((a) => a.id === 'tiger') || ANIMAL_DATA[0];
+
+  return (
+    <div className="min-h-[100dvh] w-full flex flex-col justify-between relative pb-11">
+      <GlobalStyles />
+
+      {/* HIDDEN 1PX WARM-CACHE FOR NEXT ROUND (INSTANT 0MS TRANSITION) */}
+      {screen === 'playing' && nextRound && (
+        <div
+          aria-hidden="true"
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            width: '1px',
+            height: '1px',
+            opacity: 0.01,
+            pointerEvents: 'none',
+            overflow: 'hidden',
+          }}
+        >
+          {nextRound.choices.map((animal) => (
+            <img
+              key={`warm-${roundIdx + 1}-${animal.id}`}
+              src={animal.url}
+              alt=""
+              decoding="sync"
+              loading="eager"
+            />
+          ))}
+        </div>
+      )}
+
+      {/* TOP NAVIGATION BAR */}
+      <header className="w-full max-w-3xl mx-auto px-3 pt-2.5 sm:pt-4 flex items-center justify-between gap-2 z-30">
+        {/* Left: Chibi Home + Chibi Speaker (Always visible on all screens) */}
+        <div className="flex items-center gap-2 flex-shrink-0">
+          <button
+            type="button"
+            onClick={goHome}
+            aria-label="Home"
+            className="btn-3d w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white border-2 border-blue-200 shadow-[0_4px_0_#93c5fd] flex items-center justify-center"
+          >
+            <ChibiHomeSvg />
+          </button>
+          <button
+            type="button"
+            onClick={toggleSound}
+            aria-label={soundOn ? 'Mute' : 'Unmute'}
+            className="btn-3d w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white border-2 border-amber-200 shadow-[0_4px_0_#fcd34d] flex items-center justify-center"
+          >
+            {soundOn ? <ChibiSpeakerOnSvg /> : <ChibiSpeakerOffSvg />}
+          </button>
+        </div>
+
+        {/* Center: Round & Progress Dots (Only during gameplay) */}
+        <div className="flex-1 flex justify-center min-w-0">
+          {screen === 'playing' && (
+            <div className="bg-white/95 border-2 border-white rounded-2xl px-3 py-1.5 sm:px-4 sm:py-2 shadow-[0_4px_0_rgba(148,163,184,0.45)] flex flex-col items-center w-full max-w-[196px] sm:max-w-[240px]">
+              <div className="text-blue-600 font-bold text-xs sm:text-base leading-tight whitespace-nowrap">
+                {t.round} <span className="text-blue-800">{roundIdx + 1}</span>
+                <span className="text-slate-400 mx-1">/</span>
+                {TOTAL_ROUNDS}
+              </div>
+              <div className="flex items-center justify-center gap-1 sm:gap-1.5 mt-1.5">
+                {progress.map((status, idx) => {
+                  const isCurrent = idx === roundIdx && status === 'pending';
+                  const dotClass =
+                    status === 'correct'
+                      ? 'bg-emerald-500 border-emerald-200'
+                      : status === 'wrong'
+                      ? 'bg-rose-500 border-rose-200'
+                      : isCurrent
+                      ? 'bg-blue-500 border-blue-200 anim-pulse-dot'
+                      : 'bg-slate-200 border-slate-100';
+                  return (
+                    <span
+                      key={idx}
+                      className={`w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full border ${dotClass}`}
+                    />
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Right: Clean Text-Only EN / BM Pill Toggle (No Flags) */}
+        <div className="flex-shrink-0 bg-white/95 p-1 rounded-full border-2 border-white shadow-[0_4px_0_rgba(148,163,184,0.45)] flex items-center gap-0.5">
+          {['EN', 'BM'].map((code) => {
+            const active = lang === code;
+            return (
+              <button
+                key={code}
+                type="button"
+                onClick={() => switchLang(code)}
+                className={`px-2.5 sm:px-3.5 py-1 rounded-full text-xs sm:text-sm font-bold transition-all ${
+                  active
+                    ? 'bg-gradient-to-b from-sky-400 to-blue-500 text-white shadow-[0_2px_0_#1d4ed8]'
+                    : 'text-slate-500 hover:text-blue-600'
+                }`}
+              >
+                {code}
+              </button>
+            );
+          })}
+        </div>
+      </header>
+
+      {/* MAIN CONTENT AREA */}
+      <main className="flex-1 w-full max-w-3xl mx-auto px-3 py-2 flex flex-col items-center justify-center z-20">
+        {/* 1. FRONT PAGE / MAIN MENU */}
+        {screen === 'menu' && (
+          <div className="glossy-card rounded-[2.2rem] p-5 sm:p-7 w-full max-w-md text-center">
+            <div className="flex items-center justify-center gap-2 text-amber-400 mb-1">
+              <SparkleSvg className="w-5 h-5" />
+              <SparkleSvg className="w-7 h-7 text-pink-400" />
+              <SparkleSvg className="w-5 h-5" />
+            </div>
+
+            <h1
+              className="text-4xl sm:text-5xl font-bold tracking-tight bg-gradient-to-b from-sky-400 via-blue-500 to-indigo-600 bg-clip-text text-transparent"
+              style={{ filter: 'drop-shadow(0 3px 0 rgba(191, 219, 254, 0.95))' }}
+            >
+              My Other Half
+            </h1>
+
+            {/* Prominent How to Play Instruction Box */}
+            <div className="mt-3 mb-4 bg-sky-50/90 border-2 border-sky-200 rounded-2xl px-4 py-2.5 shadow-inner">
+              <div className="text-xs sm:text-sm font-bold uppercase tracking-wider text-sky-600 mb-0.5">
+                {t.howToPlay}
+              </div>
+              <p className="text-slate-700 font-semibold text-xs sm:text-sm leading-snug">
+                {t.instructions}
+              </p>
+            </div>
+
+            {/* Cute Split-Preview Graphic (Half Tiger + Dashed ? Slot) */}
+            <div className="flex items-center justify-center gap-2.5 mb-5 anim-float">
+              <div className="p-1.5 bg-white rounded-2xl border-2 border-sky-200 shadow-md">
+                <AnimalHalf url={previewAnimal.url} side="left" className="w-[70px] sm:w-[82px] rounded-xl" />
+              </div>
+              <div className="w-9 h-9 rounded-full bg-pink-100 border-2 border-pink-300 flex items-center justify-center text-pink-500 font-bold text-xl shadow-sm">
+                +
+              </div>
+              <div className="p-1.5 bg-white rounded-2xl border-2 border-pink-200 shadow-md">
+                <div
+                  className="missing-slot w-[70px] sm:w-[82px] rounded-xl flex items-center justify-center"
+                  style={{ aspectRatio: '1 / 2' }}
+                >
+                  <QuestionSvg />
+                </div>
+              </div>
+            </div>
+
+            {/* Big Glossy 3D Start Button with Cute SVG Play Icon */}
+            <button
+              type="button"
+              disabled={!round1Ready}
+              onClick={() => startGame(false)}
+              className={`btn-3d w-full py-3.5 sm:py-4 rounded-full font-bold text-xl sm:text-2xl text-white border-[3px] flex items-center justify-center gap-2.5 ${
+                round1Ready
+                  ? 'bg-gradient-to-b from-emerald-400 to-emerald-500 border-emerald-200 shadow-[0_6px_0_#15803d]'
+                  : 'bg-gradient-to-b from-sky-300 to-sky-400 border-sky-200 shadow-[0_6px_0_#0284c7] opacity-90 cursor-wait'
+              }`}
+            >
+              {round1Ready ? <PlaySvg /> : <SpinnerSvg />}
+              <span>{round1Ready ? t.start : t.loading}</span>
+            </button>
+          </div>
+        )}
+
+        {/* 2. GAMEPLAY SCREEN */}
+        {screen === 'playing' && currentRound && (
+          <div className="w-full flex flex-col items-center justify-center gap-3 sm:gap-4">
+            {/* Clickable Speech Bubble */}
+            <button
+              type="button"
+              onClick={() => {
+                playSfx('pop', soundOn);
+                speakVoice(t.prompt, lang, soundOn);
+              }}
+              className="btn-3d relative bg-gradient-to-b from-sky-400 to-blue-500 text-white font-bold text-sm sm:text-lg px-5 py-2 rounded-full border-[3px] border-white shadow-[0_5px_0_#1d4ed8] flex items-center gap-2"
+            >
+              <SoundWaveSvg />
+              <span>{t.prompt}</span>
+              <span
+                className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-3.5 h-3.5 bg-blue-500 rotate-45 border-r-2 border-b-2 border-white"
+                aria-hidden="true"
+              />
+            </button>
+
+            {/* Main Square Puzzle Frame */}
+            <div className="relative flex flex-col items-center mt-0.5">
+              <div className="glossy-card rounded-[2rem] p-2.5 sm:p-3">
+                <div
+                  className={`w-[220px] h-[220px] sm:w-[260px] sm:h-[260px] flex ${
+                    isVerticalSplit ? 'flex-row' : 'flex-col'
+                  }`}
+                >
+                  {isVerticalSplit ? (
+                    <>
+                      {/* LEFT HALF */}
+                      <div className="w-1/2 h-full rounded-l-[1.35rem] overflow-hidden">
+                        {currentRound.missingSide === 'left' ? (
+                          feedback === 'correct' ? (
+                            <div className="anim-snap w-full h-full">
+                              <AnimalHalf
+                                key={`puzzle-left-${roundIdx}-${currentRound.target.id}`}
+                                url={currentRound.target.url}
+                                side="left"
+                                fillParent
+                                className="w-full h-full"
+                              />
+                            </div>
+                          ) : (
+                            <div className="missing-slot w-full h-full rounded-l-[1.35rem] flex items-center justify-center">
+                              <QuestionSvg />
+                            </div>
+                          )
+                        ) : (
+                          <AnimalHalf
+                            key={`puzzle-left-${roundIdx}-${currentRound.target.id}`}
+                            url={currentRound.target.url}
+                            side={shownSide}
+                            fillParent
+                            className="w-full h-full"
+                          />
+                        )}
+                      </div>
+
+                      {/* RIGHT HALF */}
+                      <div className="w-1/2 h-full rounded-r-[1.35rem] overflow-hidden">
+                        {currentRound.missingSide === 'right' ? (
+                          feedback === 'correct' ? (
+                            <div className="anim-snap w-full h-full">
+                              <AnimalHalf
+                                key={`puzzle-right-${roundIdx}-${currentRound.target.id}`}
+                                url={currentRound.target.url}
+                                side="right"
+                                fillParent
+                                className="w-full h-full"
+                              />
+                            </div>
+                          ) : (
+                            <div className="missing-slot w-full h-full rounded-r-[1.35rem] flex items-center justify-center">
+                              <QuestionSvg />
+                            </div>
+                          )
+                        ) : (
+                          <AnimalHalf
+                            key={`puzzle-right-${roundIdx}-${currentRound.target.id}`}
+                            url={currentRound.target.url}
+                            side={shownSide}
+                            fillParent
+                            className="w-full h-full"
+                          />
+                        )}
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      {/* TOP HALF */}
+                      <div className="w-full h-1/2 rounded-t-[1.35rem] overflow-hidden">
+                        {currentRound.missingSide === 'top' ? (
+                          feedback === 'correct' ? (
+                            <div className="anim-snap w-full h-full">
+                              <AnimalHalf
+                                key={`puzzle-top-${roundIdx}-${currentRound.target.id}`}
+                                url={currentRound.target.url}
+                                side="top"
+                                fillParent
+                                className="w-full h-full"
+                              />
+                            </div>
+                          ) : (
+                            <div className="missing-slot w-full h-full rounded-t-[1.35rem] flex items-center justify-center">
+                              <QuestionSvg />
+                            </div>
+                          )
+                        ) : (
+                          <AnimalHalf
+                            key={`puzzle-top-${roundIdx}-${currentRound.target.id}`}
+                            url={currentRound.target.url}
+                            side={shownSide}
+                            fillParent
+                            className="w-full h-full"
+                          />
+                        )}
+                      </div>
+
+                      {/* BOTTOM HALF */}
+                      <div className="w-full h-1/2 rounded-b-[1.35rem] overflow-hidden">
+                        {currentRound.missingSide === 'bottom' ? (
+                          feedback === 'correct' ? (
+                            <div className="anim-snap w-full h-full">
+                              <AnimalHalf
+                                key={`puzzle-bottom-${roundIdx}-${currentRound.target.id}`}
+                                url={currentRound.target.url}
+                                side="bottom"
+                                fillParent
+                                className="w-full h-full"
+                              />
+                            </div>
+                          ) : (
+                            <div className="missing-slot w-full h-full rounded-b-[1.35rem] flex items-center justify-center">
+                              <QuestionSvg />
+                            </div>
+                          )
+                        ) : (
+                          <AnimalHalf
+                            key={`puzzle-bottom-${roundIdx}-${currentRound.target.id}`}
+                            url={currentRound.target.url}
+                            side={shownSide}
+                            fillParent
+                            className="w-full h-full"
+                          />
+                        )}
+                      </div>
+                    </>
+                  )}
+                </div>
+              </div>
+
+              {/* Green Animal Name Badge on Correct Match */}
+              <div
+                className={`absolute -bottom-4 z-20 transition-all duration-200 ${
+                  feedback === 'correct'
+                    ? 'opacity-100 scale-100 translate-y-0'
+                    : 'opacity-0 scale-75 translate-y-2 pointer-events-none'
+                }`}
+              >
+                <div className="bg-gradient-to-b from-emerald-400 to-emerald-500 text-white font-bold text-base sm:text-xl px-5 py-1 rounded-full border-[3px] border-white shadow-[0_4px_0_#15803d]">
+                  {lang === 'EN' ? currentRound.target.en : currentRound.target.bm}
+                </div>
+              </div>
+            </div>
+
+            {/* Bottom Candy-Pink 3D Choice Tray */}
+            <div className="w-full max-w-xl mt-1">
+              <div
+                className={`candy-pink-tray rounded-[2rem] p-3 sm:p-4 flex items-center justify-center ${
+                  isVerticalSplit
+                    ? 'gap-3 sm:gap-5'
+                    : 'flex-wrap sm:flex-nowrap gap-2.5 sm:gap-4'
+                }`}
+              >
+                {currentRound.choices.map((choice) => {
+                  const isPicked = selectedId === choice.id;
+                  const isCorrectPick = isPicked && feedback === 'correct';
+                  const isWrongPick = isPicked && feedback === 'wrong';
+
+                  return (
+                    <button
+                      key={`choice-${roundIdx}-${choice.id}`}
+                      type="button"
+                      disabled={locked}
+                      onClick={() => handleChoice(choice)}
+                      className={`btn-3d p-1 bg-white rounded-2xl shadow-[0_5px_0_rgba(157,23,77,0.32)] overflow-hidden transition-all ${
+                        isVerticalSplit
+                          ? 'w-[82px] sm:w-[96px]'
+                          : 'w-[132px] sm:w-[155px]'
+                      } ${
+                        isCorrectPick
+                          ? 'ring-4 ring-emerald-400 scale-105'
+                          : isWrongPick
+                          ? 'ring-4 ring-rose-500 anim-shake'
+                          : locked
+                          ? 'opacity-65'
+                          : 'hover:-translate-y-1'
+                      }`}
+                    >
+                      <AnimalHalf
+                        url={choice.url}
+                        side={currentRound.missingSide}
+                        className="w-full rounded-xl"
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* 3. FINAL SCOREBOARD */}
+        {screen === 'score' && (
+          <div className="glossy-card rounded-[2.2rem] p-6 sm:p-8 w-full max-w-md text-center">
+            <TrophySvg />
+
+            <h2 className="text-3xl sm:text-4xl font-bold text-pink-500 mt-2">
+              {t.scoreTitle}
+            </h2>
+            <p className="text-slate-600 font-semibold text-sm sm:text-base mt-1 mb-4">
+              {scoreMessage}
+            </p>
+
+            {/* 1-3 Golden SVG Stars */}
+            <div className="flex items-center justify-center gap-3 mb-5">
+              <StarSvg filled={starsEarned >= 1} className="star-1" />
+              <StarSvg filled={starsEarned >= 2} className="star-2 -mt-3" />
+              <StarSvg filled={starsEarned >= 3} className="star-3" />
+            </div>
+
+            {/* Correct & Wrong Badges */}
+            <div className="grid grid-cols-2 gap-3 mb-6">
+              <div className="bg-emerald-50 border-2 border-emerald-200 rounded-2xl py-3 px-2 flex flex-col items-center">
+                <div className="flex items-center gap-1.5">
+                  <CheckBadgeSvg />
+                  <span className="text-2xl sm:text-3xl font-bold text-emerald-600">
+                    {correctCount}
+                  </span>
+                </div>
+                <div className="text-xs sm:text-sm font-bold text-emerald-700 uppercase tracking-wide mt-0.5">
+                  {t.correct}
+                </div>
+              </div>
+
+              <div className="bg-rose-50 border-2 border-rose-200 rounded-2xl py-3 px-2 flex flex-col items-center">
+                <div className="flex items-center gap-1.5">
+                  <CrossBadgeSvg />
+                  <span className="text-2xl sm:text-3xl font-bold text-rose-500">
+                    {wrongCount}
+                  </span>
+                </div>
+                <div className="text-xs sm:text-sm font-bold text-rose-600 uppercase tracking-wide mt-0.5">
+                  {t.wrong}
+                </div>
+              </div>
+            </div>
+
+            {/* Action Buttons */}
+            <div className="flex flex-col sm:flex-row gap-3">
+              <button
+                type="button"
+                onClick={() => startGame(true)}
+                className="btn-3d flex-1 py-3.5 px-6 rounded-full bg-gradient-to-b from-sky-400 to-blue-500 text-white font-bold text-lg border-[3px] border-blue-200 shadow-[0_6px_0_#1d4ed8]"
+              >
+                {t.playAgain}
+              </button>
+              <button
+                type="button"
+                onClick={goHome}
+                className="btn-3d sm:w-32 py-3.5 px-5 rounded-full bg-white text-slate-600 font-bold text-lg border-[3px] border-slate-200 shadow-[0_6px_0_#cbd5e1]"
+              >
+                {t.home}
+              </button>
+            </div>
+          </div>
+        )}
+      </main>
+
+      {/* PINNED FOOTER */}
+      <footer className="fixed bottom-0 left-0 right-0 py-2 bg-white/85 backdrop-blur-md border-t border-white/90 text-center text-xs sm:text-sm font-semibold text-slate-600 z-40">
+        Kinder Klub | All Rights Reserved
+      </footer>
+    </div>
+  );
+}
