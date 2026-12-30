@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>My Other Half</title>
 
-  <!-- Google Font: Quicksand -->
+  <!-- Google Font: Quicksand (500, 600, 700) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -34,6 +34,7 @@
       background-attachment: fixed;
     }
 
+    /* Switch to landscape Pixar-style CGI background on wider/landscape screens */
     @media (min-aspect-ratio: 1/1) {
       html, body {
         background-image: url('https://imglink.cc/cdn/1e7FCqOMOu.jpeg');
@@ -128,7 +129,7 @@
       box-shadow: inset 0 3px 8px rgba(59, 130, 246, 0.08);
     }
 
-    /* Zero-distortion half image container */
+    /* Zero-Distortion Real <img> Half Slicing */
     .half-box {
       position: relative;
       overflow: hidden;
@@ -171,16 +172,16 @@
 </head>
 <body class="min-h-[100dvh] w-full flex flex-col justify-between relative pb-11">
 
-  <!-- Hidden 1px warm-cache container for next round instant 0ms transitions -->
+  <!-- Hidden 1px Warm-Cache Container for 0ms Round Transitions -->
   <div id="warm-cache" aria-hidden="true" style="position:fixed;top:0;left:0;width:1px;height:1px;opacity:0.01;pointer-events:none;overflow:hidden;"></div>
 
   <!-- TOP NAVIGATION BAR -->
   <header class="w-full max-w-3xl mx-auto px-3 pt-2.5 sm:pt-4 flex items-center justify-between gap-2 z-30">
-    <!-- Left: Chibi Home + Chibi Speaker -->
+    <!-- Left: Chibi Home (Always Visible) + Chibi Speaker Toggle -->
     <div class="flex items-center gap-2 flex-shrink-0">
       <button id="btn-home" type="button" aria-label="Home"
         class="btn-3d w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white border-2 border-blue-200 shadow-[0_4px_0_#93c5fd] flex items-center justify-center">
-        <!-- Chibi House SVG -->
+        <!-- Cute Chibi House SVG -->
         <svg viewBox="0 0 40 40" class="w-7 h-7" fill="none">
           <path d="M5 18L20 6L35 18" stroke="#2563eb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
           <path d="M7.5 17L20 7.2L32.5 17H7.5Z" fill="#93c5fd" />
@@ -197,11 +198,11 @@
 
       <button id="btn-speaker" type="button" aria-label="Toggle Sound"
         class="btn-3d w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white border-2 border-amber-200 shadow-[0_4px_0_#fcd34d] flex items-center justify-center">
-        <!-- Speaker SVG injected by JS -->
+        <!-- Chibi Speaker SVG injected by JS -->
       </button>
     </div>
 
-    <!-- Center: Round & 10-Dot Progress Bar (Gameplay only) -->
+    <!-- Center: Round Counter & 10-Dot Progress Bar (Gameplay Only) -->
     <div class="flex-1 flex justify-center min-w-0">
       <div id="round-pill" class="hidden bg-white/95 border-2 border-white rounded-2xl px-3 py-1.5 sm:px-4 sm:py-2 shadow-[0_4px_0_rgba(148,163,184,0.45)] flex-col items-center w-full max-w-[196px] sm:max-w-[240px]">
         <div id="round-text" class="text-blue-600 font-bold text-xs sm:text-base leading-tight whitespace-nowrap">
@@ -211,7 +212,7 @@
       </div>
     </div>
 
-    <!-- Right: Text-Only EN / BM Toggle (No Flags) -->
+    <!-- Right: Text-Only EN / BM Pill Toggle (No Country Flags) -->
     <div class="flex-shrink-0 bg-white/95 p-1 rounded-full border-2 border-white shadow-[0_4px_0_rgba(148,163,184,0.45)] flex items-center gap-0.5">
       <button id="lang-en" type="button" class="px-2.5 sm:px-3.5 py-1 rounded-full text-xs sm:text-sm font-bold transition-all">EN</button>
       <button id="lang-bm" type="button" class="px-2.5 sm:px-3.5 py-1 rounded-full text-xs sm:text-sm font-bold transition-all">BM</button>
@@ -223,19 +224,20 @@
 
     <!-- 1. FRONT PAGE / MAIN MENU -->
     <section id="screen-menu" class="glossy-card rounded-[2.2rem] p-5 sm:p-7 w-full max-w-md text-center">
+      <!-- Cute SVG Sparkles -->
       <div class="flex items-center justify-center gap-2 text-amber-400 mb-1">
         <svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" /></svg>
         <svg viewBox="0 0 24 24" class="w-7 h-7 text-pink-400" fill="currentColor"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" /></svg>
         <svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" /></svg>
       </div>
 
-      <!-- Fixed Game Title (Always My Other Half) -->
+      <!-- Fixed Game Title (Always "My Other Half") -->
       <h1 class="text-4xl sm:text-5xl font-bold tracking-tight bg-gradient-to-b from-sky-400 via-blue-500 to-indigo-600 bg-clip-text text-transparent"
           style="filter: drop-shadow(0 3px 0 rgba(191, 219, 254, 0.95));">
         My Other Half
       </h1>
 
-      <!-- How to Play Box -->
+      <!-- How to Play / Cara Bermain Box -->
       <div class="mt-3 mb-4 bg-sky-50/90 border-2 border-sky-200 rounded-2xl px-4 py-2.5 shadow-inner">
         <div id="menu-howto-title" class="text-xs sm:text-sm font-bold uppercase tracking-wider text-sky-600 mb-0.5">
           How to Play
@@ -245,11 +247,11 @@
         </p>
       </div>
 
-      <!-- Cute Split-Preview Graphic -->
+      <!-- Cute Split-Preview Graphic (Half Tiger + "+" + Dashed ? Slot) -->
       <div class="flex items-center justify-center gap-2.5 mb-5 anim-float">
         <div class="p-1.5 bg-white rounded-2xl border-2 border-sky-200 shadow-md">
           <div class="half-box half-left w-[70px] sm:w-[82px] rounded-xl" style="aspect-ratio: 1 / 2;">
-            <img src="https://imglink.cc/cdn/a_mkBKU9PD.png" alt="Preview animal" draggable="false" />
+            <img src="https://imglink.cc/cdn/a_mkBKU9PD.png" alt="Tiger half preview" draggable="false" />
           </div>
         </div>
         <div class="w-9 h-9 rounded-full bg-pink-100 border-2 border-pink-300 flex items-center justify-center text-pink-500 font-bold text-xl shadow-sm">
@@ -266,7 +268,7 @@
         </div>
       </div>
 
-      <!-- Big Glossy 3D Start Button -->
+      <!-- Big 3D Green Start Button with Play SVG -->
       <button id="btn-start" type="button" disabled
         class="btn-3d w-full py-3.5 sm:py-4 rounded-full font-bold text-xl sm:text-2xl text-white border-[3px] flex items-center justify-center gap-2.5 bg-gradient-to-b from-sky-300 to-sky-400 border-sky-200 shadow-[0_6px_0_#0284c7] opacity-90 cursor-wait">
         <span id="start-icon"></span>
@@ -276,7 +278,7 @@
 
     <!-- 2. GAMEPLAY SCREEN -->
     <section id="screen-game" class="hidden w-full flex-col items-center justify-center gap-3 sm:gap-4">
-      <!-- Clickable Blue Speech Bubble -->
+      <!-- Clickable Blue 3D Speech Bubble -->
       <button id="btn-prompt" type="button"
         class="btn-3d relative bg-gradient-to-b from-sky-400 to-blue-500 text-white font-bold text-sm sm:text-lg px-5 py-2 rounded-full border-[3px] border-white shadow-[0_5px_0_#1d4ed8] flex items-center gap-2">
         <svg viewBox="0 0 24 24" class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
@@ -286,13 +288,13 @@
         <span class="absolute -bottom-2 left-1/2 -translate-x-1/2 w-3.5 h-3.5 bg-blue-500 rotate-45 border-r-2 border-b-2 border-white" aria-hidden="true"></span>
       </button>
 
-      <!-- Main Square Puzzle Frame -->
+      <!-- Center Square 3D Puzzle Frame -->
       <div class="relative flex flex-col items-center mt-0.5">
         <div class="glossy-card rounded-[2rem] p-2.5 sm:p-3">
           <div id="puzzle-board" class="w-[220px] h-[220px] sm:w-[260px] sm:h-[260px] flex flex-row"></div>
         </div>
 
-        <!-- Green Animal Name Badge on Correct Match -->
+        <!-- Green Animal Name Pill Badge on Correct Match -->
         <div id="animal-badge" class="absolute -bottom-4 z-20 transition-all duration-200 opacity-0 scale-75 translate-y-2 pointer-events-none">
           <div id="animal-badge-text" class="bg-gradient-to-b from-emerald-400 to-emerald-500 text-white font-bold text-base sm:text-xl px-5 py-1 rounded-full border-[3px] border-white shadow-[0_4px_0_#15803d]">
             Cat
@@ -300,13 +302,13 @@
         </div>
       </div>
 
-      <!-- Bottom Candy-Pink 3D Choice Tray -->
+      <!-- Cheerful Candy-Pink 3D Choice Tray -->
       <div class="w-full max-w-xl mt-1">
         <div id="choice-tray" class="candy-pink-tray rounded-[2rem] p-3 sm:p-4 flex items-center justify-center gap-3 sm:gap-5"></div>
       </div>
     </section>
 
-    <!-- 3. FINAL SCOREBOARD -->
+    <!-- 3. FINAL SCOREBOARD MODAL -->
     <section id="screen-score" class="hidden glossy-card rounded-[2.2rem] p-6 sm:p-8 w-full max-w-md text-center">
       <!-- Cute Trophy SVG -->
       <svg viewBox="0 0 64 64" class="w-16 h-16 sm:w-20 sm:h-20 mx-auto drop-shadow-md" fill="none">
@@ -325,10 +327,10 @@
       <h2 id="score-title" class="text-3xl sm:text-4xl font-bold text-pink-500 mt-2">Awesome Job!</h2>
       <p id="score-msg" class="text-slate-600 font-semibold text-sm sm:text-base mt-1 mb-4"></p>
 
-      <!-- 1-3 Golden SVG Stars -->
+      <!-- 1-3 Big Cute SVG Stars -->
       <div id="score-stars" class="flex items-center justify-center gap-3 mb-5"></div>
 
-      <!-- Correct & Wrong Badges -->
+      <!-- Correct & Wrong Count Badges -->
       <div class="grid grid-cols-2 gap-3 mb-6">
         <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl py-3 px-2 flex flex-col items-center">
           <div class="flex items-center gap-1.5">
@@ -353,7 +355,7 @@
         </div>
       </div>
 
-      <!-- Action Buttons -->
+      <!-- 3D Action Buttons -->
       <div class="flex flex-col sm:flex-row gap-3">
         <button id="btn-play-again" type="button"
           class="btn-3d flex-1 py-3.5 px-6 rounded-full bg-gradient-to-b from-sky-400 to-blue-500 text-white font-bold text-lg border-[3px] border-blue-200 shadow-[0_6px_0_#1d4ed8]">
@@ -367,14 +369,16 @@
     </section>
   </main>
 
-  <!-- STICKY FOOTER -->
+  <!-- STICKY TRANSLUCENT FOOTER -->
   <footer class="fixed bottom-0 left-0 right-0 py-2 bg-white/85 backdrop-blur-md border-t border-white/90 text-center text-xs sm:text-sm font-semibold text-slate-600 z-40">
     Kinder Klub | All Rights Reserved
   </footer>
 
   <script>
-    (() => {
-      // --- CONSTANTS & ASSETS ---
+    (function () {
+      'use strict';
+
+      // --- ASSETS & CONSTANTS ---
       const PORTRAIT_BG = 'https://imglink.cc/cdn/kMY2-jIIsi.jpeg';
       const LANDSCAPE_BG = 'https://imglink.cc/cdn/1e7FCqOMOu.jpeg';
       const TOTAL_ROUNDS = 10;
@@ -440,7 +444,7 @@
         },
       };
 
-      // --- SVG STRINGS (ZERO EMOJIS) ---
+      // --- INLINE SVG TEMPLATES (NO EMOJIS) ---
       const SVG_SPEAKER_ON = `
         <svg viewBox="0 0 40 40" class="w-7 h-7" fill="none">
           <path d="M5.5 16C5.5 14.3 6.8 13 8.5 13H13L20.5 8.5C21.9 7.7 23.5 8.7 23.5 10.3V29.7C23.5 31.3 21.9 32.3 20.5 31.5L13 27H8.5C6.8 27 5.5 25.7 5.5 24V16Z" fill="#fde047" stroke="#d97706" stroke-width="2.3" stroke-linejoin="round" />
@@ -493,7 +497,7 @@
           </svg>`;
       }
 
-      // --- STATE ---
+      // --- GAME STATE ---
       let lang = 'EN';
       let screen = 'menu'; // 'menu' | 'playing' | 'score'
       let soundOn = true;
@@ -503,11 +507,10 @@
       let progress = Array(TOTAL_ROUNDS).fill('pending');
       let locked = false;
       let feedback = null; // null | 'correct' | 'wrong'
-      let selectedId = null;
       let advanceTimer = null;
       let preloadToken = 0;
 
-      // --- IMAGE CACHE & PRIORITY PRELOADER ---
+      // --- IMAGE CACHE & PRIORITY SEQUENTIAL BATCH PRELOADER ---
       const loadedUrls = new Set();
       const inFlight = new Map();
 
@@ -547,7 +550,31 @@
         return p;
       }
 
-      // --- AUDIO & CUTE AI VOICE ---
+      async function preloadDeckSequentially(currentDeck) {
+        const token = ++preloadToken;
+        round1Ready = false;
+        updateStartButton();
+
+        const isLandscape = window.innerWidth > window.innerHeight;
+        const bgUrl = isLandscape ? LANDSCAPE_BG : PORTRAIT_BG;
+        const r1Urls = currentDeck[0].choices.map((c) => c.url);
+
+        // Priority 1: Background + Round 1 images
+        await Promise.all([preloadImage(bgUrl), ...r1Urls.map((u) => preloadImage(u))]);
+        if (token !== preloadToken) return;
+
+        round1Ready = true;
+        updateStartButton();
+
+        // Priority 2: Remaining rounds in batches of 3 in the background
+        for (let i = 1; i < currentDeck.length; i++) {
+          if (token !== preloadToken) return;
+          const batch = currentDeck[i].choices.map((c) => c.url);
+          await Promise.all(batch.map((u) => preloadImage(u)));
+        }
+      }
+
+      // --- WEB AUDIO API SFX & WEB SPEECH API CUTE VOICE ---
       let audioCtx = null;
 
       function getAudioCtx() {
@@ -560,7 +587,7 @@
             audioCtx.resume().catch(() => {});
           }
           return audioCtx;
-        } catch {
+        } catch (e) {
           return null;
         }
       }
@@ -612,8 +639,8 @@
             osc.start(now);
             osc.stop(now + 0.62);
           }
-        } catch {
-          // ignore audio errors
+        } catch (e) {
+          // Ignore audio errors
         }
       }
 
@@ -624,14 +651,15 @@
           window.speechSynthesis.cancel();
           const utter = new SpeechSynthesisUtterance(text);
           utter.pitch = 1.65;
-          utter.rate = 0.98;
+          utter.rate = 1.0;
           utter.lang = lang === 'BM' ? 'ms-MY' : 'en-US';
 
           const voices = window.speechSynthesis.getVoices();
           if (voices && voices.length > 0) {
             const codes = lang === 'BM' ? ['ms-my', 'ms', 'id-id', 'id'] : ['en-us', 'en-gb', 'en'];
             let picked = null;
-            for (const code of codes) {
+            for (let i = 0; i < codes.length; i++) {
+              const code = codes[i];
               picked =
                 voices.find((v) => v.lang.toLowerCase().startsWith(code) && /female|samantha|karen|siti|yasmin|zira|google/i.test(v.name)) ||
                 voices.find((v) => v.lang.toLowerCase().startsWith(code));
@@ -640,17 +668,19 @@
             if (picked) utter.voice = picked;
           }
           window.speechSynthesis.speak(utter);
-        } catch {
-          // ignore TTS errors
+        } catch (e) {
+          // Ignore speech synthesis errors
         }
       }
 
-      // --- DECK GENERATION ---
+      // --- DECK GENERATOR (10 UNIQUE ANIMALS + BALANCED LEFT/RIGHT/TOP/BOTTOM) ---
       function shuffle(arr) {
-        const copy = [...arr];
+        const copy = arr.slice();
         for (let i = copy.length - 1; i > 0; i--) {
           const j = Math.floor(Math.random() * (i + 1));
-          [copy[i], copy[j]] = [copy[j], copy[i]];
+          const tmp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = tmp;
         }
         return copy;
       }
@@ -659,13 +689,13 @@
         const targets = shuffle(ANIMAL_DATA).slice(0, TOTAL_ROUNDS);
         const dirs = ['left', 'right', 'top', 'bottom'];
         const extraDirs = shuffle(dirs).slice(0, 2);
-        const missingSides = shuffle([...dirs, ...dirs, ...extraDirs]);
+        const missingSides = shuffle(dirs.concat(dirs, extraDirs));
 
         return targets.map((target, idx) => {
           const distractors = shuffle(ANIMAL_DATA.filter((a) => a.id !== target.id)).slice(0, 2);
           return {
-            target,
-            choices: shuffle([target, ...distractors]),
+            target: target,
+            choices: shuffle([target].concat(distractors)),
             missingSide: missingSides[idx],
           };
         });
@@ -678,29 +708,7 @@
         return 'top';
       }
 
-      async function preloadDeckSequentially(currentDeck) {
-        const token = ++preloadToken;
-        round1Ready = false;
-        updateStartButton();
-
-        const isLandscape = window.innerWidth > window.innerHeight;
-        const bgUrl = isLandscape ? LANDSCAPE_BG : PORTRAIT_BG;
-        const r1Urls = currentDeck[0].choices.map((c) => c.url);
-
-        await Promise.all([preloadImage(bgUrl), ...r1Urls.map((u) => preloadImage(u))]);
-        if (token !== preloadToken) return;
-
-        round1Ready = true;
-        updateStartButton();
-
-        for (let i = 1; i < currentDeck.length; i++) {
-          if (token !== preloadToken) return;
-          const batch = currentDeck[i].choices.map((c) => c.url);
-          await Promise.all(batch.map((u) => preloadImage(u)));
-        }
-      }
-
-      // --- DOM REFERENCES ---
+      // --- DOM ELEMENTS ---
       const els = {
         warmCache: document.getElementById('warm-cache'),
         btnHome: document.getElementById('btn-home'),
@@ -743,8 +751,8 @@
       function renderLangToggle() {
         const activeCls = 'bg-gradient-to-b from-sky-400 to-blue-500 text-white shadow-[0_2px_0_#1d4ed8]';
         const idleCls = 'text-slate-500 hover:text-blue-600';
-        els.langEn.className = `px-2.5 sm:px-3.5 py-1 rounded-full text-xs sm:text-sm font-bold transition-all ${lang === 'EN' ? activeCls : idleCls}`;
-        els.langBm.className = `px-2.5 sm:px-3.5 py-1 rounded-full text-xs sm:text-sm font-bold transition-all ${lang === 'BM' ? activeCls : idleCls}`;
+        els.langEn.className = 'px-2.5 sm:px-3.5 py-1 rounded-full text-xs sm:text-sm font-bold transition-all ' + (lang === 'EN' ? activeCls : idleCls);
+        els.langBm.className = 'px-2.5 sm:px-3.5 py-1 rounded-full text-xs sm:text-sm font-bold transition-all ' + (lang === 'BM' ? activeCls : idleCls);
       }
 
       function updateStartButton() {
@@ -752,11 +760,11 @@
         els.btnStart.disabled = !round1Ready;
         els.startIcon.innerHTML = round1Ready ? SVG_PLAY : SVG_SPINNER;
         els.startLabel.textContent = round1Ready ? t.start : t.loading;
-        els.btnStart.className = `btn-3d w-full py-3.5 sm:py-4 rounded-full font-bold text-xl sm:text-2xl text-white border-[3px] flex items-center justify-center gap-2.5 ${
-          round1Ready
+        els.btnStart.className =
+          'btn-3d w-full py-3.5 sm:py-4 rounded-full font-bold text-xl sm:text-2xl text-white border-[3px] flex items-center justify-center gap-2.5 ' +
+          (round1Ready
             ? 'bg-gradient-to-b from-emerald-400 to-emerald-500 border-emerald-200 shadow-[0_6px_0_#15803d]'
-            : 'bg-gradient-to-b from-sky-300 to-sky-400 border-sky-200 shadow-[0_6px_0_#0284c7] opacity-90 cursor-wait'
-        }`;
+            : 'bg-gradient-to-b from-sky-300 to-sky-400 border-sky-200 shadow-[0_6px_0_#0284c7] opacity-90 cursor-wait');
       }
 
       function renderStaticTexts() {
@@ -770,6 +778,7 @@
         els.btnPlayAgain.textContent = t.playAgain;
         els.btnScoreHome.textContent = t.home;
         updateStartButton();
+
         if (screen === 'playing') {
           renderRoundHeader();
           if (feedback === 'correct' && deck[roundIdx]) {
@@ -793,7 +802,9 @@
 
       function renderRoundHeader() {
         const t = TEXTS[lang];
-        els.roundText.innerHTML = `${t.round} <span class="text-blue-800">${roundIdx + 1}</span><span class="text-slate-400 mx-1">/</span>${TOTAL_ROUNDS}`;
+        els.roundText.innerHTML =
+          t.round + ' <span class="text-blue-800">' + (roundIdx + 1) + '</span><span class="text-slate-400 mx-1">/</span>' + TOTAL_ROUNDS;
+
         els.progressDots.innerHTML = progress
           .map((status, idx) => {
             const isCurrent = idx === roundIdx && status === 'pending';
@@ -805,7 +816,7 @@
                 : isCurrent
                 ? 'bg-blue-500 border-blue-200 anim-pulse-dot'
                 : 'bg-slate-200 border-slate-100';
-            return `<span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full border ${cls}"></span>`;
+            return '<span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full border ' + cls + '"></span>';
           })
           .join('');
       }
@@ -813,7 +824,7 @@
       function createHalfElement(url, side, fillParent) {
         const wrap = document.createElement('div');
         const isVert = side === 'left' || side === 'right';
-        wrap.className = `half-box half-${side} ${fillParent ? 'w-full h-full' : 'w-full rounded-xl'}`;
+        wrap.className = 'half-box half-' + side + ' ' + (fillParent ? 'w-full h-full' : 'w-full rounded-xl');
         if (!fillParent) {
           wrap.style.aspectRatio = isVert ? '1 / 2' : '2 / 1';
         }
@@ -833,7 +844,7 @@
         img.loading = 'eager';
         img.draggable = false;
         img.style.opacity = alreadyLoaded ? '1' : '0';
-        img.onload = () => {
+        img.onload = function () {
           loadedUrls.add(url);
           img.style.opacity = '1';
           if (shimmer && shimmer.parentNode) shimmer.parentNode.removeChild(shimmer);
@@ -866,11 +877,11 @@
         const isVert = round.missingSide === 'left' || round.missingSide === 'right';
         const shownSide = getOppositeSide(round.missingSide);
 
-        // Hide animal badge initially
+        // Reset animal name badge
         els.animalBadge.className = 'absolute -bottom-4 z-20 transition-all duration-200 opacity-0 scale-75 translate-y-2 pointer-events-none';
 
-        // Render Puzzle Board
-        els.puzzleBoard.className = `w-[220px] h-[220px] sm:w-[260px] sm:h-[260px] flex ${isVert ? 'flex-row' : 'flex-col'}`;
+        // Build center puzzle board
+        els.puzzleBoard.className = 'w-[220px] h-[220px] sm:w-[260px] sm:h-[260px] flex ' + (isVert ? 'flex-row' : 'flex-col');
         els.puzzleBoard.innerHTML = '';
 
         const slots = isVert ? ['left', 'right'] : ['top', 'bottom'];
@@ -884,21 +895,14 @@
               : slotSide === 'top'
               ? 'w-full h-1/2 rounded-t-[1.35rem]'
               : 'w-full h-1/2 rounded-b-[1.35rem]';
-          cell.className = `${roundCls} overflow-hidden`;
+          cell.className = roundCls + ' overflow-hidden';
           cell.dataset.slot = slotSide;
 
           if (round.missingSide === slotSide) {
-            if (feedback === 'correct') {
-              const snap = document.createElement('div');
-              snap.className = 'anim-snap w-full h-full';
-              snap.appendChild(createHalfElement(round.target.url, slotSide, true));
-              cell.appendChild(snap);
-            } else {
-              const placeholder = document.createElement('div');
-              placeholder.className = `missing-slot w-full h-full ${roundCls} flex items-center justify-center`;
-              placeholder.innerHTML = SVG_QUESTION;
-              cell.appendChild(placeholder);
-            }
+            const placeholder = document.createElement('div');
+            placeholder.className = 'missing-slot w-full h-full ' + roundCls + ' flex items-center justify-center';
+            placeholder.innerHTML = SVG_QUESTION;
+            cell.appendChild(placeholder);
           } else {
             cell.appendChild(createHalfElement(round.target.url, shownSide, true));
           }
@@ -906,19 +910,18 @@
           els.puzzleBoard.appendChild(cell);
         });
 
-        // Render Bottom Choice Tray
-        els.choiceTray.className = `candy-pink-tray rounded-[2rem] p-3 sm:p-4 flex items-center justify-center ${
-          isVert ? 'gap-3 sm:gap-5' : 'flex-wrap sm:flex-nowrap gap-2.5 sm:gap-4'
-        }`;
+        // Build bottom candy-pink choice tray
+        els.choiceTray.className =
+          'candy-pink-tray rounded-[2rem] p-3 sm:p-4 flex items-center justify-center ' +
+          (isVert ? 'gap-3 sm:gap-5' : 'flex-wrap sm:flex-nowrap gap-2.5 sm:gap-4');
         els.choiceTray.innerHTML = '';
 
         round.choices.forEach((choice) => {
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.dataset.id = choice.id;
-          btn.className = `btn-3d p-1 bg-white rounded-2xl shadow-[0_5px_0_rgba(157,23,77,0.32)] overflow-hidden transition-all hover:-translate-y-1 ${
-            isVert ? 'w-[82px] sm:w-[96px]' : 'w-[132px] sm:w-[155px]'
-          }`;
+          btn.className =
+            'btn-3d p-1 bg-white rounded-2xl shadow-[0_5px_0_rgba(157,23,77,0.32)] overflow-hidden transition-all hover:-translate-y-1 ' +
+            (isVert ? 'w-[82px] sm:w-[96px]' : 'w-[132px] sm:w-[155px]');
           btn.appendChild(createHalfElement(choice.url, round.missingSide, false));
           btn.addEventListener('click', () => handleChoice(choice, btn));
           els.choiceTray.appendChild(btn);
@@ -931,10 +934,8 @@
         if (!round) return;
 
         locked = true;
-        selectedId = choice.id;
         const isCorrect = choice.id === round.target.id;
 
-        // Dim other buttons
         Array.from(els.choiceTray.children).forEach((child) => {
           child.disabled = true;
           if (child !== btnEl) child.classList.add('opacity-65');
@@ -949,8 +950,8 @@
           btnEl.classList.remove('hover:-translate-y-1');
           btnEl.classList.add('ring-4', 'ring-emerald-400', 'scale-105');
 
-          // Fill missing slot with snap animation
-          const missingCell = els.puzzleBoard.querySelector(`[data-slot="${round.missingSide}"]`);
+          // Snap missing piece into place
+          const missingCell = els.puzzleBoard.querySelector('[data-slot="' + round.missingSide + '"]');
           if (missingCell) {
             missingCell.innerHTML = '';
             const snap = document.createElement('div');
@@ -959,13 +960,13 @@
             missingCell.appendChild(snap);
           }
 
-          // Show green animal name badge & speak animal name
+          // Show animal name pill & speak animal name
           const animalName = lang === 'EN' ? round.target.en : round.target.bm;
           els.animalBadgeText.textContent = animalName;
           els.animalBadge.className = 'absolute -bottom-4 z-20 transition-all duration-200 opacity-100 scale-100 translate-y-0';
           speakVoice(animalName);
 
-          advanceTimer = setTimeout(goNextRound, 1150);
+          advanceTimer = setTimeout(goNextRound, 1100);
         } else {
           feedback = 'wrong';
           progress[roundIdx] = 'wrong';
@@ -975,14 +976,13 @@
           btnEl.classList.remove('hover:-translate-y-1');
           btnEl.classList.add('ring-4', 'ring-rose-500', 'anim-shake');
 
-          advanceTimer = setTimeout(goNextRound, 650);
+          advanceTimer = setTimeout(goNextRound, 600);
         }
       }
 
       function goNextRound() {
         if (roundIdx + 1 < TOTAL_ROUNDS) {
           roundIdx += 1;
-          selectedId = null;
           feedback = null;
           locked = false;
           renderRound();
@@ -1023,7 +1023,6 @@
 
         roundIdx = 0;
         progress = Array(TOTAL_ROUNDS).fill('pending');
-        selectedId = null;
         feedback = null;
         locked = false;
 
@@ -1036,10 +1035,8 @@
         if (advanceTimer) clearTimeout(advanceTimer);
         playSfx('pop');
         try {
-          window.speechSynthesis && window.speechSynthesis.cancel();
-        } catch {
-          // ignore
-        }
+          if (window.speechSynthesis) window.speechSynthesis.cancel();
+        } catch (e) {}
         showScreen('menu');
       }
 
@@ -1054,10 +1051,8 @@
           playSfx('pop');
         } else {
           try {
-            window.speechSynthesis && window.speechSynthesis.cancel();
-          } catch {
-            // ignore
-          }
+            if (window.speechSynthesis) window.speechSynthesis.cancel();
+          } catch (e) {}
         }
       });
 
@@ -1065,7 +1060,7 @@
         if (lang === 'EN') return;
         playSfx('pop');
         lang = 'EN';
-        try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch {}
+        try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
         renderLangToggle();
         renderStaticTexts();
       });
@@ -1074,7 +1069,7 @@
         if (lang === 'BM') return;
         playSfx('pop');
         lang = 'BM';
-        try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch {}
+        try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
         renderLangToggle();
         renderStaticTexts();
       });
@@ -1091,13 +1086,11 @@
 
       els.btnPlayAgain.addEventListener('click', () => startGame(true));
 
-      // --- INIT ---
+      // --- INITIALIZE ON WINDOW LOAD ---
       window.addEventListener('load', () => {
         try {
-          window.speechSynthesis && window.speechSynthesis.getVoices();
-        } catch {
-          // ignore
-        }
+          if (window.speechSynthesis) window.speechSynthesis.getVoices();
+        } catch (e) {}
         renderSpeaker();
         renderLangToggle();
         renderStaticTexts();
